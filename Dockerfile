@@ -5,7 +5,7 @@ ENV NEXT_TELEMETRY_DISABLED=1
 COPY web/package*.json ./
 RUN npm ci --ignore-scripts --no-audit --no-fund
 COPY web/ ./
-RUN NEXT_EXPORT=1 npm run build
+RUN npm run build:static
 
 FROM golang:1.26.3-bookworm AS backend
 WORKDIR /src

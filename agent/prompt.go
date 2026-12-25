@@ -2,6 +2,7 @@ package agent
 
 import (
 	"bytes"
+	"os"
 	"text/template"
 	"time"
 )
@@ -35,7 +36,19 @@ func nowStr() string { return time.Now().Format("2006-01-02 15:04:05 MST") }
 // default template, then to the raw default string — an agent never starts with a
 // half-rendered prompt. Callers append the code-owned tail (trafficTool / 中间产物
 // 输出规约) AFTER this, so those can't be edited away via the DB body.
-func renderSystem(agentKey, def string, vars any) string {
+func renderSystem(agentKey, def string, vars any) (result string) {
+	defer func() {
+		language := ""
+		switch os.Getenv("ARTEX_OUTPUT_LANGUAGE") {
+		case "en":
+			language = "English"
+		case "el":
+			language = "Greek"
+		}
+		if language != "" {
+			result += "\n\nOutput language for this fork: write user-facing prose and report headings in " + language + " unless the user explicitly requests another language. This replaces any language-only instruction in the template. Preserve exact evidence, commands, identifiers and machine-readable field values."
+		}
+	}()
 	tmpl := def
 	if PromptOverride != nil {
 		if t, ok := PromptOverride(agentKey); ok && t != "" {
