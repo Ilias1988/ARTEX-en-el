@@ -49,6 +49,9 @@ Thumbs.db
 /jwt.key
 /.artex-setup-token
 /auth/
+/artex-backup.dump
+/artex-auth-backup.tar.gz
+/web/.localized/
 
 # Docker 部署生成的本地环境（含密码/密钥，不提交）
 .env

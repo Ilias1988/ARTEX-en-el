@@ -2,6 +2,9 @@
 .env
 auth
 .artex-setup-token
+jwt.key
+artex-backup.dump
+artex-auth-backup.tar.gz
 config.json
 web/.localized
 **/node_modules
