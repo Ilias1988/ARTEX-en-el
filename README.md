@@ -4,7 +4,13 @@
 
 Unofficial English/Greek fork maintained by **Ilias Georgopoulos (Ilias1988)**, based on ARTEX by **Autumn-27**. Pinned to `e6ec56999175509551a1e43a3ee3b053d0941bd9` from Hinln/ARTEX, with separate security and localization commits. This is a modified version, not an official upstream release.
 
-ARTEX coordinates LLM agents, tasks, findings, traffic evidence, tools, MCP servers and skills. This fork is prepared for local isolated lab validation. It does not include an LLM or API credit. You configure your own compatible provider in **System → LLM**. No screenshots are included in this README; screenshots of this fork will be added later.
+ARTEX coordinates LLM agents, tasks, findings, traffic evidence, tools, MCP servers and skills. This fork is prepared for local isolated lab validation. It does not include an LLM or API credit. You configure your own compatible provider in **System → LLM**.
+
+## English interface
+
+Login screen from this fork with English selected.
+
+![ARTEX login screen in English](screenshots/login-en.png)
 
 ## What changed
 
@@ -116,3 +122,4 @@ The original [AGPL-3.0 LICENSE](LICENSE) is unchanged. Fork modifications are pr
 **Upstream notices are inconsistent:** the AGPL grants modification/distribution rights, while the original README/login notice adds local-learning-only restrictions and prohibitions on actual online testing. These notices are retained, not silently removed. Read [UPSTREAM.md](UPSTREAM.md) and obtain qualified advice/author clarification before relying on disputed permissions, particularly for professional or hosted use. A disclaimer is not a guarantee of legal immunity.
 
 Retain license and attribution notices, mark modifications and dates, provide corresponding source when distributing binaries as required by the license, and provide modified source to remote users where AGPL section 13 applies. The application includes a **Source code** link to this repository; downstream operators must update it to the exact source they run. Dependencies keep their respective licenses. The English/Greek translations do not replace the original LICENSE.
+
