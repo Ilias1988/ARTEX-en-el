@@ -1,0 +1,24 @@
+name: Verify source
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.26.3'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+        working-directory: web
+      - run: npm run build:static
+        working-directory: web
+      - run: go test ./server ./cmd/artex
+      - run: mkdir -p server/webui/dist && cp -R web/out/. server/webui/dist/
+      - run: go build -tags embedui ./cmd/artex

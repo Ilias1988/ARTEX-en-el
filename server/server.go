@@ -43,8 +43,9 @@ type Server struct {
 	engine *Engine
 	ctx    context.Context
 
-	skillDir string // root directory for skill subdirectories
-	jwtKey   []byte // HS256 signing key loaded from / generated into dataDir/jwt.key
+	skillDir       string // root directory for skill subdirectories
+	jwtKey         []byte // HS256 signing key loaded from / generated into dataDir/jwt.key
+	bootstrapToken string // out-of-band first-run secret; never exposed through the API
 
 	// concMu serializes concurrency-cap decisions (admission + reconcile) so a
 	// scheduler tick and an HTTP settings change / task creation can't both count
@@ -141,11 +142,22 @@ type triggeredRun struct {
 }
 
 func New(ctx context.Context, m *Manager, skillDir string, dataDir string, keyDir string) *Server {
+	if configured := strings.TrimSpace(os.Getenv("ARTEX_AUTH_DIR")); configured != "" {
+		keyDir = configured
+	}
+	if err := os.MkdirAll(keyDir, 0o700); err != nil {
+		log.Fatalf("[auth] create authentication directory: %v", err)
+	}
 	key, err := loadOrCreateJWTKey(keyDir, dataDir)
 	if err != nil {
 		log.Fatalf("[auth] JWT key: %v", err)
 	}
-	s := &Server{m: m, engine: NewEngine(m), ctx: ctx, skillDir: skillDir, jwtKey: key, chatBusy: map[string]bool{},
+	bootstrapToken, err := loadOrCreateBootstrapToken(keyDir)
+	if err != nil {
+		log.Fatalf("[auth] setup secret: %v", err)
+	}
+	log.Printf("[auth] First-run setup secret file: %s", filepath.Join(keyDir, bootstrapTokenFilename))
+	s := &Server{m: m, engine: NewEngine(m), ctx: ctx, skillDir: skillDir, jwtKey: key, bootstrapToken: bootstrapToken, chatBusy: map[string]bool{},
 		chatCancel: map[string]context.CancelCauseFunc{}, triggerQ: map[string][]triggeredRun{},
 		triggerActive: map[string]int{}, triggerCfg: map[string]triggerBehavior{},
 		profChatAgents: map[int64]*agent.ChatAgent{},
@@ -665,9 +677,9 @@ func (s *Server) Handler() http.Handler {
 
 	// 页面一键更新。走的是默认的 JWT 鉴权（auth.go 只放行 /api/auth/* 和
 	// /api/health），所以这几个改动程序自身的接口天然需要登录。
-	mux.HandleFunc("GET /api/update/check", s.updateCheck)
-	mux.HandleFunc("POST /api/update/apply", s.updateApply)
-	mux.HandleFunc("POST /api/update/rollback", s.updateRollback)
+	mux.HandleFunc("GET /api/update/check", s.forkUpdateCheck)
+	mux.HandleFunc("POST /api/update/apply", s.forkUpdateDisabled)
+	mux.HandleFunc("POST /api/update/rollback", s.forkUpdateDisabled)
 	mux.HandleFunc("GET /api/update/stream", s.updateStream)
 
 	mux.HandleFunc("GET /api/tasks", s.listTasks)

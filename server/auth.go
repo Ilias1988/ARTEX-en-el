@@ -170,10 +170,15 @@ func (s *Server) authInit(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var req struct {
-		Password string `json:"password"`
+		Password   string `json:"password"`
+		SetupToken string `json:"setup_token"`
 	}
 	if err := decode(r, &req); err != nil || req.Password == "" {
 		writeErr(w, 400, "密码不能为空")
+		return
+	}
+	if !validBootstrapToken(s.bootstrapToken, req.SetupToken) {
+		writeErr(w, http.StatusForbidden, "A valid first-run setup token is required.")
 		return
 	}
 	if msg := validatePassword(req.Password); msg != "" {

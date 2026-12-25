@@ -1,4 +1,9 @@
 .git
+.env
+auth
+.artex-setup-token
+config.json
+web/.localized
 **/node_modules
 web/.next
 web/out
